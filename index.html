@@ -3,26 +3,48 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Mi Página Web</title>
+
+  <title>Generador de Señales Arbitrarias con DSP y MATLAB</title>
+
   <style>
+    * {
+      box-sizing: border-box;
+      scroll-behavior: smooth;
+    }
+
     body {
       margin: 0;
-      font-family: Arial, sans-serif;
-      background: #f4f4f4;
-      color: #222;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #f4f7fb;
+      color: #1f2937;
+      line-height: 1.6;
     }
 
     header {
-      background: #111827;
+      background: linear-gradient(135deg, #0f172a, #1e3a8a);
       color: white;
-      padding: 40px 20px;
+      padding: 70px 20px;
       text-align: center;
     }
 
+    header h1 {
+      font-size: 2.5rem;
+      margin-bottom: 15px;
+    }
+
+    header p {
+      font-size: 1.2rem;
+      max-width: 850px;
+      margin: 0 auto 25px auto;
+    }
+
     nav {
-      background: #1f2937;
+      background: #111827;
       padding: 15px;
       text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
     }
 
     nav a {
@@ -30,13 +52,31 @@
       text-decoration: none;
       margin: 0 12px;
       font-weight: bold;
+      font-size: 0.95rem;
+    }
+
+    nav a:hover {
+      color: #60a5fa;
     }
 
     section {
-      padding: 60px 20px;
+      max-width: 1100px;
+      margin: auto;
+      padding: 65px 20px;
+    }
+
+    h2 {
+      color: #1e3a8a;
+      font-size: 2rem;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .intro {
+      text-align: center;
       max-width: 900px;
       margin: auto;
-      text-align: center;
+      font-size: 1.05rem;
     }
 
     .boton {
@@ -46,99 +86,326 @@
       padding: 14px 24px;
       border-radius: 8px;
       text-decoration: none;
-      margin-top: 15px;
+      font-weight: bold;
+      margin: 10px;
+      transition: 0.3s;
     }
 
     .boton:hover {
       background: #1d4ed8;
+      transform: translateY(-2px);
+    }
+
+    .boton-secundario {
+      background: #0f172a;
+    }
+
+    .boton-secundario:hover {
+      background: #374151;
     }
 
     .tarjetas {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 20px;
-      margin-top: 30px;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 22px;
+      margin-top: 35px;
     }
 
     .tarjeta {
       background: white;
-      padding: 25px;
-      border-radius: 12px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      padding: 28px;
+      border-radius: 14px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+      transition: 0.3s;
+    }
+
+    .tarjeta:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 25px rgba(0,0,0,0.12);
+    }
+
+    .tarjeta h3 {
+      color: #1e40af;
+      margin-top: 0;
+    }
+
+    .bloque {
+      background: white;
+      padding: 35px;
+      border-radius: 14px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+      margin-top: 30px;
+    }
+
+    .lista {
+      max-width: 850px;
+      margin: 25px auto;
+    }
+
+    .lista li {
+      margin-bottom: 12px;
+    }
+
+    .descarga {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: white;
+      text-align: center;
+      border-radius: 16px;
+      padding: 45px 25px;
+      margin-top: 30px;
+    }
+
+    .descarga h3 {
+      font-size: 1.8rem;
+      margin-bottom: 10px;
+    }
+
+    .descarga p {
+      max-width: 750px;
+      margin: 0 auto 20px auto;
+    }
+
+    .descarga .boton {
+      background: white;
+      color: #1e3a8a;
+    }
+
+    .descarga .boton:hover {
+      background: #e5e7eb;
     }
 
     footer {
-      background: #111827;
+      background: #0f172a;
       color: white;
       text-align: center;
-      padding: 20px;
-      margin-top: 40px;
+      padding: 25px 15px;
+      margin-top: 50px;
+    }
+
+    .etiqueta {
+      display: inline-block;
+      background: #dbeafe;
+      color: #1e40af;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: bold;
+      margin: 5px;
+    }
+
+    @media (max-width: 700px) {
+      header h1 {
+        font-size: 2rem;
+      }
+
+      nav a {
+        display: inline-block;
+        margin: 6px 8px;
+      }
+
+      section {
+        padding: 45px 18px;
+      }
     }
   </style>
 </head>
+
 <body>
 
   <header id="inicio">
-    <h1>Mi Página Web</h1>
-    <p>Bienvenido a mi sitio web creado con GitHub Pages</p>
-    <a class="boton" href="#contacto">Contáctame</a>
+    <h1>Generador de Señales Arbitrarias</h1>
+    <p>
+      Proyecto basado en el uso de un DSP y MATLAB para la generación, análisis 
+      y control de señales arbitrarias aplicadas a sistemas electrónicos y procesamiento digital.
+    </p>
+
+    <a class="boton" href="#descargas">Descargar Manual</a>
+    <a class="boton boton-secundario" href="#proyecto">Ver Proyecto</a>
   </header>
 
   <nav>
     <a href="#inicio">Inicio</a>
-    <a href="#sobre-mi">Sobre mí</a>
-    <a href="#servicios">Servicios</a>
-    <a href="#descargas">Descargas</a>
+    <a href="#proyecto">Proyecto</a>
+    <a href="#caracteristicas">Características</a>
+    <a href="#funcionamiento">Funcionamiento</a>
+    <a href="#herramientas">Herramientas</a>
+    <a href="#descargas">Manual</a>
     <a href="#contacto">Contacto</a>
   </nav>
 
-  <section id="sobre-mi">
-    <h2>Sobre mí</h2>
-    <p>
-      Aquí puedes escribir información sobre ti, tu negocio, tu proyecto o lo que quieras presentar.
+  <section id="proyecto">
+    <h2>Descripción del Proyecto</h2>
+
+    <p class="intro">
+      Este proyecto consiste en el desarrollo de un generador de señales arbitrarias
+      implementado mediante un procesador digital de señales, conocido como DSP,
+      y una interfaz de apoyo desarrollada en MATLAB. El sistema permite crear,
+      modificar y reproducir diferentes tipos de señales, ofreciendo una herramienta
+      útil para prácticas de laboratorio, pruebas electrónicas, análisis de sistemas
+      y aplicaciones de procesamiento digital.
     </p>
+
+    <div class="bloque">
+      <h3>Objetivo general</h3>
+      <p>
+        Diseñar e implementar un sistema capaz de generar señales arbitrarias
+        mediante técnicas de procesamiento digital, integrando MATLAB como herramienta
+        de diseño, visualización o configuración, y un DSP como unidad principal
+        de procesamiento y salida de señal.
+      </p>
+    </div>
   </section>
 
-  <section id="servicios">
-    <h2>Servicios</h2>
+  <section id="caracteristicas">
+    <h2>Características Principales</h2>
 
     <div class="tarjetas">
       <div class="tarjeta">
-        <h3>Servicio 1</h3>
-        <p>Descripción breve del primer servicio.</p>
+        <h3>Generación de señales</h3>
+        <p>
+          Permite trabajar con señales senoidales, cuadradas, triangulares,
+          pulsos y formas de onda definidas por el usuario.
+        </p>
       </div>
 
       <div class="tarjeta">
-        <h3>Servicio 2</h3>
-        <p>Descripción breve del segundo servicio.</p>
+        <h3>Control mediante MATLAB</h3>
+        <p>
+          MATLAB facilita el diseño, análisis, visualización y configuración
+          de las señales antes de ser procesadas o enviadas al DSP.
+        </p>
       </div>
 
       <div class="tarjeta">
-        <h3>Servicio 3</h3>
-        <p>Descripción breve del tercer servicio.</p>
+        <h3>Procesamiento con DSP</h3>
+        <p>
+          El DSP se encarga del procesamiento digital de la señal y de la
+          generación eficiente de las formas de onda.
+        </p>
+      </div>
+
+      <div class="tarjeta">
+        <h3>Aplicación educativa</h3>
+        <p>
+          El sistema está orientado al aprendizaje de procesamiento digital,
+          generación de señales y comunicación entre software y hardware.
+        </p>
       </div>
     </div>
   </section>
 
-  <section id="descargas">
-    <h2>Descargas</h2>
-    <p>Desde aquí puedes descargar un PDF.</p>
+  <section id="funcionamiento">
+    <h2>Funcionamiento General</h2>
 
-    <!-- Cuando subas tu PDF, cambia el nombre del archivo si hace falta -->
-    <a class="boton" href="documento.pdf" download>Descargar PDF</a>
+    <div class="bloque">
+      <p>
+        El funcionamiento del sistema se basa en la creación de una señal digital
+        definida por parámetros como frecuencia, amplitud, fase, forma de onda
+        y duración. Estos parámetros pueden ser calculados o configurados desde
+        MATLAB y posteriormente utilizados por el DSP para generar la señal de salida.
+      </p>
+
+      <ul class="lista">
+        <li>El usuario define los parámetros de la señal.</li>
+        <li>MATLAB procesa o genera los datos necesarios para la forma de onda.</li>
+        <li>Los datos o parámetros son enviados al sistema basado en DSP.</li>
+        <li>El DSP realiza el procesamiento digital correspondiente.</li>
+        <li>La señal generada puede ser observada, medida o utilizada en pruebas.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="herramientas">
+    <h2>Herramientas Utilizadas</h2>
+
+    <div class="tarjetas">
+      <div class="tarjeta">
+        <h3>MATLAB</h3>
+        <p>
+          Utilizado para el modelado matemático, simulación de señales,
+          análisis gráfico y posible comunicación con el hardware.
+        </p>
+      </div>
+
+      <div class="tarjeta">
+        <h3>DSP</h3>
+        <p>
+          Procesador digital encargado de ejecutar algoritmos de generación
+          y procesamiento de señales en tiempo real o de forma controlada.
+        </p>
+      </div>
+
+      <div class="tarjeta">
+        <h3>Procesamiento Digital</h3>
+        <p>
+          Se aplican conceptos como muestreo, cuantización, frecuencia,
+          amplitud, formas de onda y reconstrucción de señales.
+        </p>
+      </div>
+    </div>
+
+    <div style="text-align:center; margin-top:30px;">
+      <span class="etiqueta">DSP</span>
+      <span class="etiqueta">MATLAB</span>
+      <span class="etiqueta">Señales Arbitrarias</span>
+      <span class="etiqueta">Procesamiento Digital</span>
+      <span class="etiqueta">Electrónica</span>
+    </div>
+  </section>
+
+  <section id="descargas">
+    <h2>Manual de Usuario</h2>
+
+    <div class="descarga">
+      <h3>Descargar Manual de Usuario</h3>
+      <p>
+        En este documento se incluyen las instrucciones de uso del sistema,
+        descripción de componentes, configuración básica, operación del generador
+        y recomendaciones para el usuario.
+      </p>
+
+      <a class="boton" href="manual-usuario.pdf" download>
+        Descargar Manual de Usuario
+      </a>
+
+      <a class="boton" href="manual-usuario.pdf" target="_blank">
+        Ver Manual en el Navegador
+      </a>
+    </div>
   </section>
 
   <section id="contacto">
-    <h2>Contacto</h2>
-    <p>Puedes contactarme por correo o redes sociales.</p>
+    <h2>Información del Proyecto</h2>
 
-    <p>Email: tuemail@ejemplo.com</p>
+    <div class="bloque">
+      <p>
+        Este sitio web fue creado como página informativa para el proyecto
+        <strong>Generador de Señales Arbitrarias usando un DSP y MATLAB</strong>.
+      </p>
 
-    <a class="boton" href="mailto:tuemail@ejemplo.com">Enviar correo</a>
+      <p>
+        Puedes modificar esta sección para agregar el nombre de los integrantes,
+        institución, materia, profesor o datos de contacto.
+      </p>
+
+      <p>
+        <strong>Integrantes:</strong> Nombre 1, Nombre 2, Nombre 3
+      </p>
+
+      <p>
+        <strong>Institución:</strong> Nombre de la institución
+      </p>
+
+      <p>
+        <strong>Correo:</strong> correo@ejemplo.com
+      </p>
+    </div>
   </section>
 
   <footer>
-    <p>© 2026 Mi Página Web. Todos los derechos reservados.</p>
+    <p>
+      © 2026 Proyecto Generador de Señales Arbitrarias | DSP y MATLAB
+    </p>
   </footer>
 
 </body>
